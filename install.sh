@@ -5,6 +5,7 @@
 # Sets up dev helpers managed by this repo.
 # Currently installs:
 #   - Per-tab terminal history for WebStorm + zsh
+#   - Copilot Yes-Man (Hammerspoon auto-clicker for Add/Keep All/Continue)
 #
 # Safe to re-run — idempotent.
 # ===========================================================
@@ -86,19 +87,82 @@ else
   echo "${green}✓${reset} Added source line to ~/.zshrc"
 fi
 
+# ===========================================================
+# HAMMERSPOON: Copilot Yes-Man
+# ===========================================================
+echo ""
+echo "${bold}Hammerspoon: Copilot Yes-Man${reset}"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+HS_DIR="${HOME}/.hammerspoon"
+HS_INIT="${HS_DIR}/init.lua"
+REPO_HS_INIT="${SCRIPT_DIR}/hammerspoon/init.lua"
+
+if [[ ! -f "$REPO_HS_INIT" ]]; then
+  echo "${red}ERROR: hammerspoon/init.lua not found in repo${reset}"
+else
+  # Create ~/.hammerspoon if it doesn't exist
+  mkdir -p "$HS_DIR"
+
+  if [[ -L "$HS_INIT" ]]; then
+    local existing_target
+    existing_target=$(readlink "$HS_INIT")
+    if [[ "$existing_target" == "$REPO_HS_INIT" ]]; then
+      echo "${green}✓${reset} Symlink already correct"
+    else
+      echo "${yellow}!${reset} Symlink exists → ${existing_target}"
+      echo "  Replacing with gobbledygook link..."
+      rm "$HS_INIT"
+      ln -s "$REPO_HS_INIT" "$HS_INIT"
+      echo "${green}✓${reset} Updated symlink → ${REPO_HS_INIT}"
+    fi
+  elif [[ -f "$HS_INIT" ]]; then
+    # Real file exists — back it up
+    local hs_backup="${HS_INIT}.bak.$(date +%Y%m%d_%H%M%S)"
+    cp "$HS_INIT" "$hs_backup"
+    echo "${yellow}!${reset} Backed up existing init.lua → ${hs_backup}"
+    rm "$HS_INIT"
+    ln -s "$REPO_HS_INIT" "$HS_INIT"
+    echo "${green}✓${reset} Created symlink → ${REPO_HS_INIT}"
+  else
+    ln -s "$REPO_HS_INIT" "$HS_INIT"
+    echo "${green}✓${reset} Created symlink → ${REPO_HS_INIT}"
+  fi
+
+  # Check if Hammerspoon is installed
+  if [[ -d "/Applications/Hammerspoon.app" ]] || [[ -d "${HOME}/Applications/Hammerspoon.app" ]]; then
+    echo "${green}✓${reset} Hammerspoon is installed"
+    # Reload config if Hammerspoon is running
+    if pgrep -q Hammerspoon 2>/dev/null; then
+      open -g "hammerspoon://reload"
+      echo "${green}✓${reset} Sent reload to Hammerspoon"
+    else
+      echo "${yellow}!${reset} Hammerspoon not running — start it to activate"
+    fi
+  else
+    echo "${yellow}!${reset} Hammerspoon not installed"
+    echo "  Install: brew install --cask hammerspoon"
+  fi
+fi
+
 # --- Done ---
 echo ""
 echo "${bold}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${reset}"
 echo "${green}${bold}Done!${reset}"
 echo ""
-echo "Your ~/.zshrc now sources the history module from this repo:"
-echo "  ${SCRIPT_DIR}/zsh/webstorm-tab-history.zsh"
+echo "${bold}Installed modules:${reset}"
 echo ""
-echo "${bold}Usage:${reset}"
-echo "  tab dev      — name a terminal tab (history persists across restarts)"
-echo "  tab mongo    — name another tab"
-echo "  tabs         — list all named tab histories"
-echo "  histall      — search global history"
+echo "  ${bold}1. Per-tab terminal history${reset}"
+echo "     Source: ${SCRIPT_DIR}/zsh/webstorm-tab-history.zsh"
+echo "     tab dev      — name a tab (persists across restarts)"
+echo "     tabs         — list all named tab histories"
+echo "     histall      — search global history"
+echo ""
+echo "  ${bold}2. Copilot Yes-Man${reset}"
+echo "     Source: ${SCRIPT_DIR}/hammerspoon/copilot-yesman.lua"
+echo "     Ctrl+Opt+Cmd+D — toggle auto-clicker on/off"
+echo "     Ctrl+Opt+Cmd+B — dump buttons (debug)"
+echo "     Auto-clicks: Add > Keep All > Continue"
 echo ""
 echo "${yellow}Restart your terminal tabs or run:  source ~/.zshrc${reset}"
 echo ""

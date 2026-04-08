@@ -35,6 +35,30 @@ else
   echo "${yellow}!${reset} No gobbledygook source line found in ~/.zshrc — already clean"
 fi
 
+# --- Hammerspoon ---
+echo ""
+echo "${bold}Hammerspoon${reset}"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+HS_INIT="${HOME}/.hammerspoon/init.lua"
+
+if [[ -L "$HS_INIT" ]]; then
+  local target
+  target=$(readlink "$HS_INIT")
+  if [[ "$target" == *"gobbledygook"* ]]; then
+    rm "$HS_INIT"
+    echo "${green}✓${reset} Removed Hammerspoon symlink"
+    if pgrep -q Hammerspoon 2>/dev/null; then
+      open -g "hammerspoon://reload" 2>/dev/null || true
+      echo "${green}✓${reset} Sent reload to Hammerspoon"
+    fi
+  else
+    echo "${yellow}!${reset} Hammerspoon symlink points elsewhere — leaving it alone"
+  fi
+else
+  echo "${yellow}!${reset} No gobbledygook Hammerspoon symlink found — already clean"
+fi
+
 echo ""
 echo "Your tab history files are still at:"
 echo "  ~/.zsh_tab_histories/"

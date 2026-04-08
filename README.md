@@ -4,7 +4,7 @@ Dev setup helpers and workflow tools. One repo, one install script.
 
 ## What's included
 
-### Per-tab terminal history (WebStorm + zsh)
+### 1. Per-tab terminal history (WebStorm + zsh)
 
 Each terminal tab in WebStorm gets its own isolated command history. No cross-tab contamination.
 
@@ -14,11 +14,30 @@ Each terminal tab in WebStorm gets its own isolated command history. No cross-ta
 - Global history is kept as backup — search it with `histall`
 - Arrow keys do prefix-based history search (type `npm` then ↑ to find `npm` commands)
 
+### 2. Copilot Yes-Man (Hammerspoon auto-clicker)
+
+Automatically clicks **Add**, **Keep All**, and **Continue** buttons in WebStorm's Copilot agent panel so you don't have to babysit long sessions.
+
+**How it works:**
+- Polls WebStorm's accessibility tree every 3 seconds
+- Clicks buttons in priority order: Add → Keep All → Continue
+- Continue has an 8-second cooldown to avoid spamming
+- Works across multiple WebStorm windows/projects simultaneously
+
+**Hotkeys:**
+| Key | Action |
+|---|---|
+| `Ctrl+Opt+Cmd+D` | Toggle auto-clicker on/off |
+| `Ctrl+Opt+Cmd+B` | Dump all buttons to Hammerspoon console (debug) |
+
+**Requires:** [Hammerspoon](https://www.hammerspoon.org/) — `brew install --cask hammerspoon`
+
 ## Prerequisites
 
 - macOS
 - zsh (default on modern macOS)
 - WebStorm (or any JetBrains IDE with built-in terminal)
+- [Hammerspoon](https://www.hammerspoon.org/) for Copilot Yes-Man (`brew install --cask hammerspoon`)
 
 ## Install
 
@@ -33,6 +52,8 @@ Safe to re-run. The installer:
 2. Removes any old inline history config
 3. Adds a single `source` line pointing at this repo
 4. Creates history directories if missing
+5. Symlinks `~/.hammerspoon/init.lua` → this repo's Hammerspoon config
+6. Reloads Hammerspoon if running
 
 ## Usage
 
@@ -75,6 +96,9 @@ gobbledygook/
 ├── uninstall.sh
 ├── zsh/                  ← shell config modules
 │   └── webstorm-tab-history.zsh
+├── hammerspoon/          ← Hammerspoon modules
+│   ├── init.lua          ← symlinked to ~/.hammerspoon/init.lua
+│   └── copilot-yesman.lua
 ├── scripts/              ← future: utility scripts
 ├── docker/               ← future: docker helpers
 └── git/                  ← future: git aliases/hooks
